@@ -21,6 +21,12 @@
       </div>
       <label for="task-date">Дата задачи (необязательно)</label>
       <input class="date-field" id="task-date" type="date">
+      <label for="task-priority">Приоритет</label>
+      <select class="priority-field" id="task-priority">
+        <option value="high">Высокий</option>
+        <option value="medium" selected>Средний</option>
+        <option value="low">Низкий</option>
+      </select>
     </form>
 
     <section class="task-section" aria-labelledby="task-heading">
@@ -41,6 +47,7 @@
       <label class="task-label">
         <input type="checkbox">
         <span class="task-title"></span>
+        <span class="task-priority" role="img"></span>
       </label>
       <time class="task-date" hidden></time>
       <button class="delete-task" type="button">
