@@ -1,12 +1,19 @@
 const taskForm = document.querySelector('.task-entry');
 const taskInput = document.querySelector('#new-task');
 const taskDate = document.querySelector('#task-date');
+const taskPriority = document.querySelector('#task-priority');
 const filterDate = document.querySelector('#filter-date');
 const showAll = document.querySelector('#show-all');
 const taskList = document.querySelector('.task-list');
 const taskTemplate = document.querySelector('#task-template');
 const emptyDay = document.querySelector('.empty-day');
 const storageKey = 'my-todo-site.tasks';
+const defaultPriority = 'medium';
+const priorityLabels = {
+  high: 'Высокий',
+  medium: 'Средний',
+  low: 'Низкий',
+};
 const tasks = new Map();
 let nextTaskId = 1;
 
@@ -47,7 +54,14 @@ function loadTasks() {
     const date = typeof task.date === 'string' && !Number.isNaN(Date.parse(task.date))
       ? task.date
       : '';
-    const restoredTask = { id: task.id, text: task.text, date, completed: task.completed === true };
+    const priority = Object.hasOwn(priorityLabels, task.priority) ? task.priority : defaultPriority;
+    const restoredTask = {
+      id: task.id,
+      text: task.text,
+      date,
+      completed: task.completed === true,
+      priority,
+    };
     tasks.set(restoredTask.id, restoredTask);
     nextTaskId = Math.max(nextTaskId, restoredTask.id + 1);
     appendTask(restoredTask);
@@ -83,11 +97,16 @@ function appendTask(task) {
   const item = taskTemplate.content.firstElementChild.cloneNode(true);
   const checkbox = item.querySelector('input');
   const title = item.querySelector('.task-title');
+  const priority = item.querySelector('.task-priority');
   const date = item.querySelector('time');
   const deleteButton = item.querySelector('.delete-task');
 
   item.dataset.taskId = task.id;
   title.textContent = task.text;
+  const priorityLabel = `Приоритет — ${priorityLabels[task.priority]}`;
+  priority.dataset.priority = task.priority;
+  priority.title = priorityLabel;
+  priority.setAttribute('aria-label', priorityLabel);
   checkbox.checked = task.completed;
   deleteButton.setAttribute('aria-label', `Удалить задачу «${task.text}»`);
 
@@ -124,7 +143,13 @@ taskForm.addEventListener('submit', (event) => {
     return;
   }
 
-  const task = { id: nextTaskId, text, date: taskDate.value, completed: false };
+  const task = {
+    id: nextTaskId,
+    text,
+    date: taskDate.value,
+    completed: false,
+    priority: taskPriority.value,
+  };
   nextTaskId += 1;
   tasks.set(task.id, task);
   appendTask(task);
@@ -136,6 +161,7 @@ taskForm.addEventListener('submit', (event) => {
   updateVisibleTasks();
 
   taskInput.value = '';
+  taskPriority.value = defaultPriority;
   taskInput.focus();
 });
 

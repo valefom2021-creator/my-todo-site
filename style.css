@@ -13,7 +13,21 @@ body {
   margin: 0;
   min-height: 100vh;
   padding: clamp(24px, 9vh, 96px) 16px 32px;
-  background: radial-gradient(ellipse at top, #d2f4f8, #f3fbfd 70%);
+  position: relative;
+  isolation: isolate;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgb(255 255 255 / 76%), rgb(255 255 255 / 76%)),
+    url("metro-background.webp.jpg") center / cover no-repeat,
+    #eaf8fb;
+  filter: saturate(1.12);
 }
 
 .todo {
@@ -70,14 +84,16 @@ h2 {
 
 .task-controls input,
 .task-controls button,
-.date-field {
+.date-field,
+.priority-field {
   min-height: 48px;
   border-radius: 12px;
   font: inherit;
 }
 
 .task-controls input,
-.date-field {
+.date-field,
+.priority-field {
   flex: 1;
   min-width: 0;
   width: 100%;
@@ -87,6 +103,7 @@ h2 {
 }
 
 input:focus-visible,
+select:focus-visible,
 button:focus-visible {
   outline: 2px solid #00788a;
   outline-offset: 2px;
@@ -102,12 +119,15 @@ button:focus-visible {
 }
 
 .task-entry > label[for="task-date"],
+.task-entry > label[for="task-priority"],
 .date-filter {
   margin-top: 16px;
 }
 
-.date-field {
+.date-field,
+.priority-field {
   width: min(100%, 220px);
+  background-color: #fff;
 }
 
 .empty-day {
@@ -160,6 +180,26 @@ button:focus-visible {
 .task-list input:checked + .task-title {
   color: #496773;
   text-decoration: line-through;
+}
+
+.task-priority {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #17354340;
+  border-radius: 50%;
+}
+
+.task-priority[data-priority="high"] {
+  background-color: #d63545;
+}
+
+.task-priority[data-priority="medium"] {
+  background-color: #f0bf2c;
+}
+
+.task-priority[data-priority="low"] {
+  background-color: #2a9c62;
 }
 
 .task-date {
